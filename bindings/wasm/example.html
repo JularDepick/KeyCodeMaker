@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KeyCodeMaker WebAssembly 示例</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: system-ui, sans-serif; background: #f5f5f5; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        h1 { text-align: center; margin-bottom: 20px; color: #333; }
+        .card { background: white; border-radius: 8px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        h2 { margin-bottom: 15px; color: #555; }
+        label { display: block; margin-bottom: 5px; color: #666; }
+        input, select, button { width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 4px; }
+        button { background: #007bff; color: white; border: none; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .result { background: #f8f9fa; padding: 15px; border-radius: 4px; font-family: monospace; white-space: pre-wrap; max-height: 300px; overflow-y: auto; }
+        .row { display: flex; gap: 10px; }
+        .row > * { flex: 1; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>KeyCodeMaker WebAssembly 示例</h1>
+
+        <div class="card">
+            <h2>初始化</h2>
+            <div class="row">
+                <div>
+                    <label>码长度</label>
+                    <input type="number" id="length" value="8" min="1" max="32">
+                </div>
+                <div>
+                    <label>字符集</label>
+                    <select id="charset">
+                        <option value="0">数字 (0-9)</option>
+                        <option value="1">字母 (A-Z)</option>
+                        <option value="2">十六进制 (0-9, A-F)</option>
+                        <option value="3">全部 (0-9, A-Z)</option>
+                    </select>
+                </div>
+            </div>
+            <button onclick="doInit()">初始化</button>
+            <div id="initResult" class="result"></div>
+        </div>
+
+        <div class="card">
+            <h2>生成码</h2>
+            <div class="row">
+                <div>
+                    <label>数量</label>
+                    <input type="number" id="count" value="5" min="1" max="1000">
+                </div>
+                <div>
+                    <label>格式模板</label>
+                    <input type="text" id="format" placeholder="XXXX-XXXX-XXXX">
+                </div>
+            </div>
+            <button onclick="doGenerate()">生成</button>
+            <div id="generateResult" class="result"></div>
+        </div>
+
+        <div class="card">
+            <h2>校验和</h2>
+            <div class="row">
+                <div>
+                    <label>校验算法</label>
+                    <select id="algorithm">
+                        <option value="0">Luhn</option>
+                        <option value="1">CRC16</option>
+                        <option value="2">SumMod</option>
+                    </select>
+                </div>
+                <div>
+                    <label>验证码</label>
+                    <input type="text" id="verifyCode" placeholder="输入要验证的码">
+                </div>
+            </div>
+            <button onclick="doChecksum()">生成带校验和</button>
+            <button onclick="doVerify()">验证</button>
+            <div id="checksumResult" class="result"></div>
+        </div>
+
+        <div class="card">
+            <h2>码池管理</h2>
+            <button onclick="doPoolSize()">获取码池大小</button>
+            <button onclick="doExportCSV()">导出 CSV</button>
+            <button onclick="doExportJSON()">导出 JSON</button>
+            <button onclick="doClearPool()">清空码池</button>
+            <div id="poolResult" class="result"></div>
+        </div>
+    </div>
+
+    <script src="kcm_wasm.js"></script>
+    <script src="kcm.js"></script>
+    <script>
+        // Wait for WASM to load
+        Module.onRuntimeInitialized = function() {
+            document.getElementById('initResult').textContent = 'WebAssembly 加载完成';
+        };
+
+        function doInit() {
+            const length = parseInt(document.getElementById('length').value);
+            const charset = parseInt(document.getElementById('charset').value);
+            const result = KCM.init(length, charset);
+            document.getElementById('initResult').textContent =
+                result === 0 ? '初始化成功' : '初始化失败: ' + result;
+        }
+
+        function doGenerate() {
+            const count = parseInt(document.getElementById('count').value);
+            const format = document.getElementById('format').value;
+
+            let result = '';
+            if (format) {
+                for (let i = 0; i < count; i++) {
+                    result += KCM.generateWithFormat(format) + '\n';
+                }
+            } else {
+                const codes = KCM.generateBatch(count);
+                result = codes.join('\n');
+            }
+            document.getElementById('generateResult').textContent = result;
+        }
+
+        function doChecksum() {
+            const algorithm = parseInt(document.getElementById('algorithm').value);
+            const code = KCM.generateWithChecksum(algorithm);
+            document.getElementById('checksumResult').textContent = '生成的码: ' + code;
+        }
+
+        function doVerify() {
+            const algorithm = parseInt(document.getElementById('algorithm').value);
+            const code = document.getElementById('verifyCode').value;
+            if (!code) {
+                document.getElementById('checksumResult').textContent = '请输入要验证的码';
+                return;
+            }
+            const valid = KCM.verifyChecksum(code, algorithm);
+            document.getElementById('checksumResult').textContent =
+                '验证结果: ' + (valid ? '✓ 有效' : '✗ 无效');
+        }
+
+        function doPoolSize() {
+            const size = KCM.getPoolSize();
+            document.getElementById('poolResult').textContent = '码池大小: ' + size;
+        }
+
+        function doExportCSV() {
+            const csv = KCM.exportCSV();
+            document.getElementById('poolResult').textContent = csv;
+        }
+
+        function doExportJSON() {
+            const json = KCM.exportJSON();
+            document.getElementById('poolResult').textContent = json;
+        }
+
+        function doClearPool() {
+            KCM.clearPool();
+            document.getElementById('poolResult').textContent = '码池已清空';
+        }
+    </script>
+</body>
+</html>

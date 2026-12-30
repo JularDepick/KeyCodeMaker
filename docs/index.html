@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KCM - KeyCodeMaker 在线演示</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 0;
+            color: white;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .row {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .col {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .result {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 20px;
+            margin-top: 20px;
+            min-height: 100px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .code-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .code-item {
+            background: #667eea;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .code-item:hover {
+            background: #764ba2;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #e0e0e0;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            border-bottom-color: #667eea;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            color: white;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .row {
+                flex-direction: column;
+            }
+
+            .col {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>KCM - KeyCodeMaker</h1>
+            <p class="subtitle">在线验证码生成器演示</p>
+        </header>
+
+        <div class="card">
+            <h2>生成验证码</h2>
+            <div class="row">
+                <div class="col">
+                    <div class="form-group">
+                        <label for="count">数量</label>
+                        <input type="number" id="count" value="10" min="1" max="1000">
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="form-group">
+                        <label for="length">长度</label>
+                        <input type="number" id="length" value="8" min="1" max="50">
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="form-group">
+                        <label for="charset">字符集</label>
+                        <select id="charset">
+                            <option value="alphanumeric">字母数字 (A-Z, 0-9)</option>
+                            <option value="numeric">纯数字 (0-9)</option>
+                            <option value="alpha">纯字母 (A-Z)</option>
+                            <option value="hex">十六进制 (0-9, A-F)</option>
+                            <option value="safe">安全字符集 (排除易混淆)</option>
+                            <option value="custom">自定义</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group" id="customCharsetGroup" style="display: none;">
+                <label for="customCharset">自定义字符集</label>
+                <input type="text" id="customCharset" placeholder="输入自定义字符集">
+            </div>
+
+            <div class="row">
+                <div class="col">
+                    <div class="form-group">
+                        <label for="format">格式模板 (可选)</label>
+                        <input type="text" id="format" placeholder="例如: XXXX-XXXX-XXXX">
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="form-group">
+                        <label for="prefix">前缀 (可选)</label>
+                        <input type="text" id="prefix" placeholder="例如: CODE-">
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="form-group">
+                        <label for="suffix">后缀 (可选)</label>
+                        <input type="text" id="suffix" placeholder="例如: -2024">
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col">
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="checksum"> 生成带校验码
+                        </label>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="secure"> 使用安全随机数
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button onclick="generateCodes()">生成验证码</button>
+                <button onclick="copyAll()">复制全部</button>
+                <button onclick="downloadCSV()">下载 CSV</button>
+                <button onclick="downloadJSON()">下载 JSON</button>
+            </div>
+
+            <div class="result" id="result">
+                点击"生成验证码"按钮开始生成...
+            </div>
+
+            <div class="stats" id="stats" style="display: none;">
+                <div class="stat-item">
+                    <div class="stat-value" id="statCount">0</div>
+                    <div class="stat-label">生成数量</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="statTime">0ms</div>
+                    <div class="stat-label">生成时间</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="statLength">0</div>
+                    <div class="stat-label">码长度</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="statCharset">0</div>
+                    <div class="stat-label">字符集大小</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>验证校验码</h2>
+            <div class="row">
+                <div class="col">
+                    <div class="form-group">
+                        <label for="verifyCode">验证码</label>
+                        <input type="text" id="verifyCode" placeholder="输入要验证的验证码">
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="form-group">
+                        <label for="verifyAlgorithm">校验算法</label>
+                        <select id="verifyAlgorithm">
+                            <option value="luhn">Luhn</option>
+                            <option value="crc16">CRC16</option>
+                            <option value="summod">求和取模</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <button onclick="verifyCode()">验证</button>
+            <div class="result" id="verifyResult">
+                输入验证码并点击"验证"按钮...
+            </div>
+        </div>
+
+        <footer>
+            <p>KCM - KeyCodeMaker | 开源项目 | MIT License</p>
+        </footer>
+    </div>
+
+    <script>
+        // 字符集配置
+        const charsets = {
+            alphanumeric: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',
+            numeric: '0123456789',
+            alpha: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+            hex: '0123456789ABCDEF',
+            safe: 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
+        };
+
+        // 生成的验证码
+        let generatedCodes = [];
+
+        // 字符集选择变化
+        document.getElementById('charset').addEventListener('change', function() {
+            const customGroup = document.getElementById('customCharsetGroup');
+            customGroup.style.display = this.value === 'custom' ? 'block' : 'none';
+        });
+
+        // 生成验证码
+        function generateCodes() {
+            const count = parseInt(document.getElementById('count').value) || 10;
+            const length = parseInt(document.getElementById('length').value) || 8;
+            const charsetType = document.getElementById('charset').value;
+            const customCharset = document.getElementById('customCharset').value;
+            const format = document.getElementById('format').value;
+            const prefix = document.getElementById('prefix').value;
+            const suffix = document.getElementById('suffix').value;
+            const useChecksum = document.getElementById('checksum').checked;
+            const useSecure = document.getElementById('secure').checked;
+
+            // 获取字符集
+            let charset;
+            if (charsetType === 'custom') {
+                charset = customCharset || charsets.alphanumeric;
+            } else {
+                charset = charsets[charsetType];
+            }
+
+            // 记录开始时间
+            const startTime = performance.now();
+
+            // 生成验证码
+            generatedCodes = [];
+            for (let i = 0; i < count; i++) {
+                let code;
+
+                if (format) {
+                    // 使用格式模板
+                    code = '';
+                    for (let j = 0; j < format.length; j++) {
+                        if (format[j] === 'X' || format[j] === 'x') {
+                            code += charset[Math.floor(Math.random() * charset.length)];
+                        } else {
+                            code += format[j];
+                        }
+                    }
+                } else if (useChecksum) {
+                    // 生成带校验码
+                    let data = '';
+                    for (let j = 0; j < length - 1; j++) {
+                        data += charset[Math.floor(Math.random() * charset.length)];
+                    }
+                    const check = calculateLuhnCheck(data, charset);
+                    code = data + check;
+                } else {
+                    // 普通生成
+                    code = '';
+                    for (let j = 0; j < length; j++) {
+                        code += charset[Math.floor(Math.random() * charset.length)];
+                    }
+                }
+
+                // 添加前后缀
+                if (prefix) code = prefix + code;
+                if (suffix) code = code + suffix;
+
+                generatedCodes.push(code);
+            }
+
+            // 计算耗时
+            const endTime = performance.now();
+            const duration = (endTime - startTime).toFixed(2);
+
+            // 显示结果
+            displayResult(generatedCodes);
+
+            // 显示统计
+            document.getElementById('stats').style.display = 'grid';
+            document.getElementById('statCount').textContent = generatedCodes.length;
+            document.getElementById('statTime').textContent = duration + 'ms';
+            document.getElementById('statLength').textContent = length;
+            document.getElementById('statCharset').textContent = charset.length;
+        }
+
+        // 计算Luhn校验码
+        function calculateLuhnCheck(code, charset) {
+            const base = charset.length;
+            let sum = 0;
+            let alternate = true;
+
+            for (let i = code.length - 1; i >= 0; i--) {
+                let n = charset.indexOf(code[i]);
+                if (n === -1) return '';
+
+                if (alternate) {
+                    n *= 2;
+                    if (n >= base) {
+                        n = n - base + 1;
+                    }
+                }
+                sum += n;
+                alternate = !alternate;
+            }
+
+            const checkDigit = (base - (sum % base)) % base;
+            return charset[checkDigit];
+        }
+
+        // 显示结果
+        function displayResult(codes) {
+            const resultDiv = document.getElementById('result');
+            let html = '<div class="code-list">';
+
+            codes.forEach((code, index) => {
+                html += `<div class="code-item" onclick="copyCode('${code}')" title="点击复制">${code}</div>`;
+            });
+
+            html += '</div>';
+            resultDiv.innerHTML = html;
+        }
+
+        // 复制单个验证码
+        function copyCode(code) {
+            navigator.clipboard.writeText(code).then(() => {
+                showToast(`已复制: ${code}`);
+            });
+        }
+
+        // 复制全部
+        function copyAll() {
+            if (generatedCodes.length === 0) {
+                showToast('请先生成验证码');
+                return;
+            }
+
+            const text = generatedCodes.join('\n');
+            navigator.clipboard.writeText(text).then(() => {
+                showToast(`已复制 ${generatedCodes.length} 个验证码`);
+            });
+        }
+
+        // 下载 CSV
+        function downloadCSV() {
+            if (generatedCodes.length === 0) {
+                showToast('请先生成验证码');
+                return;
+            }
+
+            const csv = 'code\n' + generatedCodes.join('\n');
+            downloadFile('codes.csv', csv, 'text/csv');
+        }
+
+        // 下载 JSON
+        function downloadJSON() {
+            if (generatedCodes.length === 0) {
+                showToast('请先生成验证码');
+                return;
+            }
+
+            const json = JSON.stringify(generatedCodes, null, 2);
+            downloadFile('codes.json', json, 'application/json');
+        }
+
+        // 下载文件
+        function downloadFile(filename, content, type) {
+            const blob = new Blob([content], { type: type });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`已下载 ${filename}`);
+        }
+
+        // 验证校验码
+        function verifyCode() {
+            const code = document.getElementById('verifyCode').value;
+            const algorithm = document.getElementById('verifyAlgorithm').value;
+
+            if (!code) {
+                showToast('请输入验证码');
+                return;
+            }
+
+            const resultDiv = document.getElementById('verifyResult');
+
+            if (code.length < 2) {
+                resultDiv.innerHTML = '❌ 验证码长度不足';
+                return;
+            }
+
+            const data = code.slice(0, -1);
+            const expectedCheck = code.slice(-1);
+            const charset = charsets.alphanumeric;
+
+            let calculatedCheck;
+            switch (algorithm) {
+                case 'luhn':
+                    calculatedCheck = calculateLuhnCheck(data, charset);
+                    break;
+                case 'crc16':
+                    calculatedCheck = calculateCRC16Check(data, charset);
+                    break;
+                case 'summod':
+                    calculatedCheck = calculateSumModCheck(data, charset);
+                    break;
+            }
+
+            if (calculatedCheck === expectedCheck) {
+                resultDiv.innerHTML = `✅ 校验通过\n\n验证码: ${code}\n数据部分: ${data}\n校验码: ${expectedCheck}\n算法: ${algorithm.toUpperCase()}`;
+            } else {
+                resultDiv.innerHTML = `❌ 校验失败\n\n验证码: ${code}\n数据部分: ${data}\n期望校验码: ${calculatedCheck}\n实际校验码: ${expectedCheck}\n算法: ${algorithm.toUpperCase()}`;
+            }
+        }
+
+        // 计算CRC16校验码
+        function calculateCRC16Check(code, charset) {
+            const base = charset.length;
+            let crc = 0;
+
+            for (let i = 0; i < code.length; i++) {
+                crc ^= charset.indexOf(code[i]);
+                for (let j = 0; j < 8; j++) {
+                    if (crc & 1) {
+                        crc = (crc >> 1) ^ 0xA001;
+                    } else {
+                        crc >>= 1;
+                    }
+                }
+            }
+
+            return charset[crc % base];
+        }
+
+        // 计算求和取模校验码
+        function calculateSumModCheck(code, charset) {
+            const base = charset.length;
+            let sum = 0;
+
+            for (let i = 0; i < code.length; i++) {
+                sum += charset.indexOf(code[i]);
+            }
+
+            return charset[sum % base];
+        }
+
+        // 显示提示
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                position: fixed;
+                bottom: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: #333;
+                color: white;
+                padding: 12px 24px;
+                border-radius: 6px;
+                font-size: 14px;
+                z-index: 1000;
+                animation: fadeInOut 2s ease;
+            `;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                document.body.removeChild(toast);
+            }, 2000);
+        }
+
+        // 添加动画样式
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeInOut {
+                0% { opacity: 0; transform: translateX(-50%) translateY(20px); }
+                20% { opacity: 1; transform: translateX(-50%) translateY(0); }
+                80% { opacity: 1; transform: translateX(-50%) translateY(0); }
+                100% { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // 页面加载时生成一些示例
+        window.onload = function() {
+            generateCodes();
+        };
+    </script>
+</body>
+</html>
